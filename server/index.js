@@ -34,7 +34,8 @@ app.get('/api/db/read', (request, response) => {
     })
 })
 
-app.post('/api/db/update',(request,response) => {
+
+app.post('/api/db/update', (request, response) => {
     let form = request.body
     let data = {
         name: form.name || '',
@@ -43,27 +44,30 @@ app.post('/api/db/update',(request,response) => {
         date_added: new Date(Date.parse(form.date_added)) || new Date()
     }
 
-    Product
-    .findByIdAndUpdate(form._id, data, { useFindAndModify:false })
-    .exec(err => {
-        if(err) {
-            response.json({error: err})
-            return
-        }
-    })
-    Product.find().exec((err,docs) => { response.json(docs)})
+    Product.findByIdAndUpdate(form._id, data)
+        .exec(err => {
+            if (err) {
+                response.json({ error: err })
+                return
+            }
+            Product.find().exec((err, docs) => {
+                response.json(docs)
+            })
+        })
 })
 
-app.post('/api/db/delete',(request, response) =>{
+app.post('/api/db/delete', (request, response) => {
     let _id = request.body._id
-    Product
-    .findByIdAndDelete(_id,{ useFindAndModify: false})
-    .exec(err => {
-        if(err){
-            response.json({error: err})
-            return
-        }
-    })
+    Product.findByIdAndDelete(_id)
+        .exec(err => {
+            if (err) {
+                response.json({ error: err })
+                return
+            }
+            Product.find().exec((err, docs) => {
+                response.json(docs)
+            })
+        })
 })
 
 app.get('/api/db/paginate', (request, response) => {
